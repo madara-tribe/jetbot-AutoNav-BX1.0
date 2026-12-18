@@ -1,0 +1,34 @@
+# 単位: m　全計測確定
+
+wheel:
+  radius: 0.031
+  width: 0.016
+  separation: 0.112
+
+chassis:
+  length: 0.24
+  width: 0.088
+  height: 0.028
+  center_x: 0.012      # (13.2 - 10.8) ÷ 2
+  center_z: 0.045      # wheel_radius + chassis_height/2
+
+caster:
+  radius: 0.0075
+  x: +0.082            # 前方
+  y: 0.0
+  z: -0.0235           # -(0.031 - 0.0075)
+
+lidar:
+  x: 0.035
+  y: 0.0
+  z: 0.15
+
+imu:
+  x: 0.105
+  y: 0.0
+  z: 0.096
+
+camera:
+  x: 0.15              # 更新 ✅（シャーシ前端から1.8cmはみ出し）
+  y: 0.0
+  z: 0.081

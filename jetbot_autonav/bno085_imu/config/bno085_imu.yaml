@@ -1,0 +1,58 @@
+# bno085_imu/config/bno085_imu.yaml
+#
+# bno085_imu_node のデフォルトパラメータ。
+# imu_with_tf.launch.py の params_file 引数が空のときのフォールバック先。
+# bx_bringup.yaml の imu.params_file で上書き可能。
+#
+# 共分散の値は実機静止60秒データ(653サンプル)から実測した分散に安全係数×5を適用。
+# 再チューニング時:
+#   ros2 topic echo /imu/data > imu_static.txt で収集し分散を再計算すること。
+
+bno085_imu_node:
+  ros__parameters:
+    i2c_address: 0x4A
+    frame_id: imu_link
+    topic_imu: /imu/data
+    topic_mag: /imu/mag
+    publish_mag: true
+    publish_orientation: true
+    use_game_quaternion: false
+    rate_hz: 100.0
+
+    # orientation: 実測variance(roll=9.25e-8, pitch=7.23e-8, yaw=2.36e-9) × 安全係数5
+    #              → max=9.25e-8×5=4.6e-7 → 切り上げ 1e-5
+    #              (旧値 0.01 は実測より1000倍以上大きかった → EKFがIMU姿勢をほぼ無視していた)
+    orientation_covariance: [
+      1.0e-5, 0.0,    0.0,
+      0.0,    1.0e-5, 0.0,
+      0.0,    0.0,    1.0e-5
+    ]
+
+    # gyro: 実測variance(wx=1.07e-5, wy=8.46e-5, wz=2.29e-6) × 安全係数5
+    #       → max=8.46e-5×5=4.2e-4 → 切り上げ 4e-4
+    #       (旧値 1e-4 は wx/wz には合っていたが wy のノイズが約8倍大きかった)
+    angular_velocity_covariance: [
+      4.0e-4, 0.0,    0.0,
+      0.0,    4.0e-4, 0.0,
+      0.0,    0.0,    4.0e-4
+    ]
+
+    # accel: 実測variance(ax=3.74e-3, ay=6.45e-4, az=1.34e-3) × 安全係数5
+    #        → max=3.74e-3×5=1.87e-2 → 切り上げ 2e-2
+    #        (旧値 0.1 は実測より5倍以上大きかった)
+    #        ax のノイズが最大: JetBot基板の振動・モーターノイズが乗っている可能性あり
+    linear_acceleration_covariance: [
+      2.0e-2, 0.0,    0.0,
+      0.0,    2.0e-2, 0.0,
+      0.0,    0.0,    2.0e-2
+    ]
+
+    # mag: BNO085 の磁気センサーノイズは約~1 μT RMS
+    #      1 μT = 1e-6 T → 分散は (1e-6)² = 1e-12 T²
+    #      周囲の金属・モーターノイズが大きい場合は 1e-10 ～ 1e-8 に緩めること
+    magnetic_field_covariance: [
+      1e-12, 0.0,   0.0,
+      0.0,   1e-12, 0.0,
+      0.0,   0.0,   1e-12
+    ]
+

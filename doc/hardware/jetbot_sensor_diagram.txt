@@ -1,0 +1,65 @@
+JetBot + Sensors Configuration (Coordinate Summary)
+
+Coordinate system (units: cm)
+- Origin: Odom center (midpoint between left/right wheel centers), assumed as base_link.
+- Axes (ROS-style):
+  - +x: forward
+  - +y: left
+  - +z: up
+- z=0 is ground level.
+
+Top view (x–y)
+- The robot faces +x.
+- Left wheel is at +y, right wheel is at -y.
+- Camera is in front of the origin; LiDAR is near the origin; IMU is behind the origin.
+            +y（左）
+              ↑
+              |
+      y=+6     |                 (左タイヤ中心) Odom L = (0, +6, 3)
+              |
+              |
+ x（前）→  +---------------------------------+
+           |             Camera              |
+           |             (14,0,16)           |
+           |                 ●               |
+           |                                 |
+           |      LiDAR(Slamtec)             |
+           |       (2,0,16.5)      ●         |
+           |                                 |
+           |             IMU                 |
+           |           (-5,0,5)     ●        |
+           +---------------------------------+
+              |
+              |
+      y=-6     |                 (右タイヤ中心) Odom R = (0, -6, 3)
+              ↓
+            -y（右）
+
+
+
+
+Side view (x–z)
+- Camera and LiDAR are mounted high (around z≈16–16.5 cm).
+- IMU is lower (z≈5 cm).
+- Wheel centers are around z≈3 cm (reference).
+z（上）
+↑
+|                 LiDAR ●  (2, 0, 16.5)
+|                      *
+|               Camera ●  (14, 0, 16)
+|
+|          IMU ● (-5, 0, 5)
+|
+|  wheel中心 ○ (0, ±6, 3)   ※左右の中心高さ（参考）
+|
++------------------------------------------------→ x（前）
+0（原点=odom center）        14cm先にカメラ
+z=0 は地面
+
+
+Measured positions (cm)
+- Camera: (14, 0, 16)
+- LiDAR (Slamtec/RPLidar module position): (2, 0, 16.5)
+- IMU: (-5, 0, 5)
+- Right wheel center (Odom R): (0, -6, 3)
+- Left wheel center (Odom L): (0, +6, 3)

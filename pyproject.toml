@@ -1,0 +1,39 @@
+# uv run ruff ...
+# uv sync --group dev
+# uv run ruff check .
+# uv run ruff format --check .
+# uv run ruff format [file]
+[project]
+name = "jetbot-autonav-bx1"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = [
+  ".venv",
+  ".git",
+  "build",
+  "install",
+  "log",
+  "jetbot_autonav/rplidar_ros",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

@@ -1,0 +1,46 @@
+# Dockerfile.ros2-humble-base
+# Minimal ROS2 Humble base environment (CPU only)
+FROM ros:humble-ros-base-jammy
+
+SHELL ["/bin/bash", "-c"]
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    ROS_DISTRO=humble
+
+# --------------------------------------------------
+# Basic tools + colcon + pip + rosdep
+# --------------------------------------------------
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        git \
+        curl \
+        wget \
+        vim \
+        less \
+        tmux \
+        python3-pip \
+        python3-colcon-common-extensions \
+        python3-argcomplete \
+        python3-rosdep \
+    && rm -rf /var/lib/apt/lists/*
+
+# Initialize rosdep (safe to run multiple times)
+RUN rosdep init || true
+RUN rosdep update
+
+# --------------------------------------------------
+# ROS2 workspace
+# --------------------------------------------------
+ENV ROS_WS=/workspace/ros2_ws
+RUN mkdir -p ${ROS_WS}/src
+WORKDIR ${ROS_WS}
+
+RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /root/.bashrc && \
+    echo "cd ${ROS_WS}" >> /root/.bashrc
+
+# ros:humble-ros-base-jammy provides /ros_entrypoint.sh by default
+ENTRYPOINT ["/ros_entrypoint.sh"]
+CMD ["bash"]
+

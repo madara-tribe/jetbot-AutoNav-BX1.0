@@ -1,0 +1,95 @@
+# Central bringup defaults (used by bx_bringup.launch.py)
+# Edit this file once, then run:
+#   ros2 launch jetbot_bringup bx_bringup.launch.py
+
+jetbot_base:
+  # If empty, bx_bringup.launch.py will use jetbot_base/config/jetbot_base.yaml
+  params_file: ""
+
+imu:
+  # base_link -> imu_link static TF (meters / radians)
+  x: 0.10   # 実測: base_link原点(ホイール接地中心)から前方10cm
+  y: 0.0
+  z: 0.11   # 実測: 床面から11cm
+  roll: 0.0
+  pitch: 0.0
+  yaw: 0.0
+  parent_frame: base_link
+  child_frame: imu_link
+
+  # [変更点2] imu.params_file を追加
+  # bno085_imu_node に渡すYAMLファイルのパス。
+  # 空文字の場合は bno085_imu/config/bno085_imu.yaml にフォールバックする。
+  params_file: ""
+
+camera:
+  video_device: /dev/video-cam  # udev固定名 (symlink → /dev/video0)
+  pixel_format: YUYV
+  output_encoding: rgb8
+  image_width: 640
+  image_height: 480
+  frame_id: camera_link
+
+  # base_link -> camera_link static TF (meters / radians)
+  tf_x: 0.14
+  tf_y: 0.0
+  tf_z: 0.16
+  tf_roll: 0.0
+  tf_pitch: 0.0
+  tf_yaw: 0.0
+  parent_frame: base_link
+  child_frame: camera_link
+
+lidar:
+  enable: true
+  # rplidar serial port inside container
+  serial_port: /dev/ttyLIDAR
+  frame_id: laser
+
+  # base_link -> laser static TF (meters / radians)
+  tf_x: 0.02
+  tf_y: 0.0
+  tf_z: 0.165
+  tf_roll: 0.0
+  tf_pitch: 0.0
+  tf_yaw: 0.0
+  parent_frame: base_link
+  child_frame: laser
+
+openloop_odom:
+  # cmd_vel integration odom (SLAM prerequisite without wheel encoders)
+  enable: true
+  cmd_vel_topic: /cmd_vel
+  odom_topic: /odom
+  odom_frame: odom
+  base_frame: base_link
+  # TF policy:
+  # - openloop_odom: publish_tf=false
+  # - EKF: publish_tf=true (TF unified to EKF)
+  publish_tf: false
+  update_rate_hz: 30.0
+  cmd_timeout_sec: 0.5
+
+  # Open-loop scale factors (cmd_vel integration). Start with a conservative value,
+  # then tune using real measured travel distance.
+  # linear_scale: 実走計測(1.0m) → odom 1.428m から算出。angular_scale: 90度回転 → odom 174度 から算出。
+  linear_scale: 0.12  # 実測: 1.0m走行 → odom 1.428m → 0.119→0.12
+  angular_scale: 0.52  # 実測: 90度回転 → odom 3.04rad(174°) → π/2/3.04=0.52
+
+  # Plan B VIO: cmd_vel積分 + IMU yaw直接補正
+  imu_topic: /imu/data
+  use_imu_yaw: true
+  imu_timeout_sec: 0.5
+
+ekf:
+  # robot_localization EKF
+  enable: true
+  # If relative path, bx_bringup.launch.py will resolve it under jetbot_bringup/config/
+  params_file: ekf.yaml
+
+slam_toolbox:
+  # Start slam_toolbox from bringup (publish /map, /map_metadata)
+  enable: true
+  # If empty, bx_bringup.launch.py uses:
+  #   <install>/share/jetbot_bringup/config/slam_params.yaml
+  params_file: ""

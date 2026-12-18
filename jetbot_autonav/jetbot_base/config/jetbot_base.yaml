@@ -1,0 +1,24 @@
+jetbot_base_node:
+  ros__parameters:
+    cmd_vel_topic: /cmd_vel
+    max_pwm: 0.40
+    # Set this after you measure your "minimum move" threshold.
+    # Example: 0.22~0.28 often works better than buzzing.
+    min_pwm: 0.25  # 実測: linear.x=0.63が動作最小値 → 0.63×max_pwm(0.40)=0.252→0.25
+    turn_gain: 0.60
+    timeout_sec: 0.5
+    invert_left: false
+    invert_right: false
+
+    # If your cmd_vel uses m/s and rad/s, set these so that:
+    #   v_norm = v * linear_scale   (v_norm should be around [-1,1])
+    #   w_norm = w * angular_scale  (w_norm should be around [-1,1])
+    linear_scale: 1.0
+    angular_scale: 1.0
+
+    deadband_linear: 0.0
+    deadband_angular: 0.0
+
+
+
+

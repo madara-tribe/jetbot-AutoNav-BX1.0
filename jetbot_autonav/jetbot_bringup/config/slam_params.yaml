@@ -1,0 +1,39 @@
+slam_toolbox:
+  ros__parameters:
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan
+    mode: mapping
+    use_map_saver: true
+    debug_logging: false
+
+    # [変更点3] Jetson Nano の処理遅延を考慮してタイムアウトを緩める
+    #   修正前: 0.2s → Jetson Nano の負荷が高いとTF取得に失敗しやすかった
+    #   修正後: 0.5s
+    transform_timeout: 0.5
+    tf_buffer_duration: 30.0
+    transform_publish_period: 0.02
+    map_update_interval: 2.0
+    resolution: 0.05
+    min_laser_range: 0.2
+
+    # [変更点3] RPLIDAR A1M8 の実用最大距離に合わせて修正
+    #   修正前: 12.0m → 公称値だが精度・信頼性は6m以内
+    #   修正後: 6.0m  → 有効範囲内のスキャンのみ使用しマップ品質を向上
+    max_laser_range: 6.0
+
+    use_sim_time: false
+
+    use_scan_matching: true
+    # [fix] 1→3: Jetson Nano負荷軽減。3スキャンに1回だけ処理してキューあふれを防ぐ
+    throttle_scans: 3
+    minimum_travel_distance: 0.10  # 0.05→0.10: 振動による誤更新抑制
+    minimum_travel_heading: 0.10   # 0.05→0.10: 向きブレによる誤更新抑制
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 5.5  # 10.0→5.5: max_laser_range(6.0)と整合
+    do_loop_closing: true
+    loop_search_maximum_distance: 3.0
+    stack_size_to_use: 40000000
+
+

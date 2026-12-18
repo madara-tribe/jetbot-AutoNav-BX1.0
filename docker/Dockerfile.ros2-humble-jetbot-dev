@@ -1,0 +1,101 @@
+# Dev image: ROS2 Humble + Nav2 + SLAM + JetBot Robot + Jupyter
+FROM ros2-humble-base
+
+SHELL ["/bin/bash", "-c"]
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    ROS_DISTRO=humble \
+    ROS_WS=/workspace/ros2_ws
+
+WORKDIR ${ROS_WS}
+
+# --------------------------------------------------
+# 1. ROS2 Nav2 / SLAM / tools + JetBot deps
+# --------------------------------------------------
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        # Navigation2
+        ros-${ROS_DISTRO}-navigation2 \
+        ros-${ROS_DISTRO}-nav2-bringup \
+        # SLAM
+        ros-${ROS_DISTRO}-slam-toolbox \
+        # Sensor fusion
+        ros-${ROS_DISTRO}-robot-localization \
+        # TF / URDF / control
+        ros-${ROS_DISTRO}-tf2-tools \
+        ros-${ROS_DISTRO}-xacro \
+        ros-${ROS_DISTRO}-ros2-control \
+        ros-${ROS_DISTRO}-ros2-controllers \
+        # Debug / visualization
+        ros-${ROS_DISTRO}-rqt \
+        ros-${ROS_DISTRO}-rqt-robot-steering \
+        ros-${ROS_DISTRO}-rqt-tf-tree \
+        ros-${ROS_DISTRO}-rqt-image-view \
+        # JetBot-related libs from apt
+        python3-numpy \
+        python3-opencv \
+        python3-serial \
+        python3-smbus \
+        i2c-tools \
+        python3-matplotlib \
+        python3-pandas \
+        # misc utilities
+        iputils-ping \
+        net-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+# --------------------------------------------------
+# 2. Jupyter (pip) – no numpy here
+# --------------------------------------------------
+RUN pip3 install --no-cache-dir \
+        jupyterlab \
+        notebook \
+        ipywidgets && \
+    python3 -m ipywidgets nbextension enable --sys-prefix || true && \
+    # in case numpy was pulled by dependency, remove pip version
+    pip3 uninstall -y numpy || true
+
+# --------------------------------------------------
+# 3. JetBot: clone then overwrite robot/motor/__init__ with your versions
+# --------------------------------------------------
+RUN git clone https://github.com/NVIDIA-AI-IOT/jetbot.git /opt/jetbot
+
+# Copy your alternative files into the JetBot package
+COPY jetbot_motor.py /opt/jetbot/jetbot/motor.py
+COPY jetbot_robot.py /opt/jetbot/jetbot/robot.py
+COPY jetbot_init.py  /opt/jetbot/jetbot/__init__.py
+
+RUN cd /opt/jetbot && \
+    python3 setup.py install --user || python3 setup.py install
+
+# --------------------------------------------------
+# 4. Jupyter port
+# --------------------------------------------------
+RUN apt-get update && apt-get install -y python3-smbus i2c-tools
+RUN pip3 install Jetson.GPIO adafruit-blinka adafruit-circuitpython-bno08x
+RUN apt-get update && apt-get install -y \
+    ros-humble-v4l2-camera \
+    v4l-utils \
+    ros-humble-image-transport \
+    ros-humble-image-transport-plugins \
+    ros-humble-cv-bridge \
+    ros-humble-camera-info-manager \
+    ros-humble-rosbag2 \
+    ros-humble-rosbag2-storage-default-plugins \
+    ros-humble-gscam \
+    gstreamer1.0-tools \
+    gstreamer1.0-plugins-base \
+    gstreamer1.0-plugins-good \
+    gstreamer1.0-plugins-bad \
+    gstreamer1.0-plugins-ugly \
+    gstreamer1.0-libav \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN apt update && apt install -y psmisc
+EXPOSE 8888
+
+# ros:humble-ros-base-jammy provides /ros_entrypoint.sh
+ENTRYPOINT ["/ros_entrypoint.sh"]
+CMD ["bash"]
+

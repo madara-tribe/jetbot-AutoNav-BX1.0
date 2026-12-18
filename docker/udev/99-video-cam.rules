@@ -1,0 +1,2 @@
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="12d1", ATTRS{idProduct}=="4321", SYMLINK+="video/usb_cam", GROUP="video", MODE="0660"
+

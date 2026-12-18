@@ -1,0 +1,66 @@
+# ekf.yaml
+#
+# robot_localization EKF no honban unyou parameter.
+# bx_bringup.yaml no ekf.params_file (default "ekf.yaml") kara sansho sareru.
+#
+# TF policy: openloop_odom is publish_tf=false, EKF is publish_tf=true
+#            de odom->base_link TF wo ippon-ka shite dasu.
+#
+# (kyuu ekf_publish_tf_true.yaml wa kono file to publish_tf no chi mo fukume
+#  naiyou ga juufuku shiteita tame, 2026-07-24 no seiri de kochira ni
+#  touitsu shi sakujo shita)
+
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.5  # Jetson Nano fuka taisaku: slam transform_timeout to touitsu
+    two_d_mode: true
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    odom0: /odom
+    odom0_config:
+      - true   # x
+      - true   # y
+      - false  # z
+      - false  # roll
+      - false  # pitch
+      - true   # yaw
+      - true   # vx
+      - true   # vy
+      - false  # vz
+      - false  # vroll
+      - false  # vpitch
+      - true   # vyaw
+      - false  # ax
+      - false  # ay
+      - false  # az
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+
+    imu0: /imu/data
+    imu0_config:
+      - false  # x
+      - false  # y
+      - false  # z
+      - true   # roll
+      - true   # pitch
+      - true   # yaw
+      - false  # vx
+      - false  # vy
+      - false  # vz
+      - true   # vroll
+      - true   # vpitch
+      - true   # vyaw
+      - false  # ax
+      - false  # ay
+      - false  # az
+    imu0_queue_size: 50
+    imu0_differential: false
+    imu0_relative: true
+    imu0_remove_gravitational_acceleration: true

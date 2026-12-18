@@ -1,0 +1,13 @@
+# JetBot LiDAR (CP2102 USB-Serial) -> create stable /dev/ttyLIDAR
+# Install:
+#   sudo cp 99-jetbot-lidar.rules /etc/udev/rules.d/
+#   sudo usermod -aG dialout jetbot
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#   (replug LiDAR)
+# Confirm:
+#   ls -l /dev/ttyLIDAR /dev/serial/by-id/
+
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", \
+  ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", \
+  SYMLINK+="ttyLIDAR", MODE:="0660", GROUP:="dialout"
